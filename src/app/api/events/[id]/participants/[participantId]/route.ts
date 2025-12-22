@@ -6,14 +6,22 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { mockStore } from '@/mock-server/store';
+import { shouldUseMockAPI, proxyToBackend } from '@/lib/api/server-proxy';
 
 interface RouteContext {
   params: Promise<{ id: string; participantId: string }>;
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const params = await context.params;
+
+  // Proxy to real backend if not using mock API
+  if (!shouldUseMockAPI()) {
+    return proxyToBackend(request, `/api/events/${params.id}/participants/${params.participantId}`);
+  }
+
+  // Mock API implementation
   try {
-    const params = await context.params;
     const body = await request.json();
     const participant = await mockStore.updateParticipant(params.id, params.participantId, body);
 
@@ -44,8 +52,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: NextRequest, context: RouteContext) {
+export async function DELETE(request: NextRequest, context: RouteContext) {
   const params = await context.params;
+
+  // Proxy to real backend if not using mock API
+  if (!shouldUseMockAPI()) {
+    return proxyToBackend(request, `/api/events/${params.id}/participants/${params.participantId}`);
+  }
+
+  // Mock API implementation
   const success = mockStore.removeParticipant(params.id, params.participantId);
 
   if (!success) {

@@ -6,14 +6,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { mockStore } from '@/mock-server/store';
 import { CreateParticipantDTO } from '@/types';
+import { shouldUseMockAPI, proxyToBackend } from '@/lib/api/server-proxy';
 
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
+  const params = await context.params;
+
+  // Proxy to real backend if not using mock API
+  if (!shouldUseMockAPI()) {
+    return proxyToBackend(request, `/api/events/${params.id}/participants`);
+  }
+
+  // Mock API implementation
   try {
-    const params = await context.params;
     const body: CreateParticipantDTO = await request.json();
 
     // Validate required fields

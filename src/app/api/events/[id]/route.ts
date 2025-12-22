@@ -7,13 +7,21 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { mockStore } from '@/mock-server/store';
+import { shouldUseMockAPI, proxyToBackend } from '@/lib/api/server-proxy';
 
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
   const params = await context.params;
+
+  // Proxy to real backend if not using mock API
+  if (!shouldUseMockAPI()) {
+    return proxyToBackend(request, `/api/events/${params.id}`);
+  }
+
+  // Mock API implementation
   const event = mockStore.getEvent(params.id);
 
   if (!event) {
@@ -32,8 +40,15 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const params = await context.params;
+
+  // Proxy to real backend if not using mock API
+  if (!shouldUseMockAPI()) {
+    return proxyToBackend(request, `/api/events/${params.id}`);
+  }
+
+  // Mock API implementation
   try {
-    const params = await context.params;
     const body = await request.json();
     const event = mockStore.updateEvent(params.id, body);
 
@@ -64,8 +79,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: NextRequest, context: RouteContext) {
+export async function DELETE(request: NextRequest, context: RouteContext) {
   const params = await context.params;
+
+  // Proxy to real backend if not using mock API
+  if (!shouldUseMockAPI()) {
+    return proxyToBackend(request, `/api/events/${params.id}`);
+  }
+
+  // Mock API implementation
   const success = mockStore.deleteEvent(params.id);
 
   if (!success) {

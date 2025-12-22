@@ -6,8 +6,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { mockStore } from '@/mock-server/store';
 import { CreateEventDTO } from '@/types';
+import { shouldUseMockAPI, proxyToBackend } from '@/lib/api/server-proxy';
 
 export async function POST(request: NextRequest) {
+  // Proxy to real backend if not using mock API
+  if (!shouldUseMockAPI()) {
+    return proxyToBackend(request, '/api/events');
+  }
+
+  // Mock API implementation
   try {
     const body: CreateEventDTO = await request.json();
 
