@@ -3,7 +3,6 @@ import { createElement as h } from 'react';
 import { SITE_CONFIG } from '@/lib/seo/metadata';
 
 export const runtime = 'edge';
-export const revalidate = 60 * 60 * 24; // 24h
 
 export async function GET() {
   return new ImageResponse(
